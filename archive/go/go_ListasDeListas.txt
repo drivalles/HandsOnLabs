@@ -1,0 +1,36 @@
+	//**************************
+	// Crear un slice de slices de enteros
+	// matriz := [][]int{
+	//     {1, 2, 3},
+	//     {4, 5},
+	//     {6, 7, 8, 9},
+	// }
+
+	// // Acceder a un elemento
+	// fmt.Println(matriz[0][1]) // 2
+
+	// // Añadir una nueva fila
+	// matriz = append(matriz, []int{10, 11})
+
+
+	//**************************
+	// 	filas, columnas := 3, 4
+	// matriz := make([][]int, filas)
+	// for i := range matriz {
+	//     matriz[i] = make([]int, columnas)
+	// }
+
+	// // Asignar valores
+	// matriz[1][2] = 42
+	// fmt.Println(matriz[1][2]) // 42
+
+
+	//**************************
+	// 	var listaDeSlices [][]string
+
+	// listaDeSlices = append(listaDeSlices, []string{"a", "b"})
+	// listaDeSlices = append(listaDeSlices, []string{"c", "d", "e"})
+
+	// for i, s := range listaDeSlices {
+	//     fmt.Printf("Slice %d: %v\n", i, s)
+	// }

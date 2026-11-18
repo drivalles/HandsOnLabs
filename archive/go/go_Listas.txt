@@ -1,0 +1,132 @@
+En Go no existe una estructura llamada List en el lenguaje base como en Java o Python. Sin embargo, tienes varias formas de implementar "listas" según lo que necesites:
+
+
+--- 1. Slice como lista dinámica (la forma idiomática) ---
+El slice es la estructura que más se acerca a una "lista" en Go. Es dinámico, crece con append y es la opción preferida en la mayoría de casos.
+
+// Crear una lista vacía de enteros
+lista := []int{}
+
+// Añadir elementos
+lista = append(lista, 10)
+lista = append(lista, 20)
+lista = append(lista, 30)
+
+// Acceder por índice
+fmt.Println(lista[0]) // 10
+
+// Longitud
+fmt.Println(len(lista)) // 3
+
+// Recorrer
+for i, v := range lista {
+    fmt.Printf("Índice %d: %d\n", i, v)
+}
+
+// Eliminar un elemento (por índice)
+indice := 1
+lista = append(lista[:indice], lista[indice+1:]...)
+fmt.Println(lista) // [10 30]
+
+Ventajas: Rápido, eficiente en memoria, acceso por índice O(1).
+Desventajas: Insertar o eliminar en medio requiere desplazar elementos O(n).
+
+
+--- 2. container/list (lista doblemente enlazada) ---
+La biblioteca estándar incluye container/list, que es una lista doblemente enlazada. Útil si necesitas insertar/eliminar elementos frecuentemente en cualquier posición sin desplazar memoria.
+
+import (
+    "container/list"
+    "fmt"
+)
+
+func main() {
+    // Crear una lista
+    l := list.New()
+
+    // Añadir al final
+    l.PushBack(10)
+    l.PushBack(20)
+
+    // Añadir al principio
+    l.PushFront(5)
+
+    // Recorrer
+    for e := l.Front(); e != nil; e = e.Next() {
+        fmt.Println(e.Value) // 5, 10, 20
+    }
+
+    // Eliminar un elemento
+    for e := l.Front(); e != nil; e = e.Next() {
+        if e.Value == 10 {
+            l.Remove(e)
+            break
+        }
+    }
+
+    // Longitud
+    fmt.Println(l.Len()) // 2
+}
+
+Ventajas: Inserción/eliminación O(1) en cualquier posición (si tienes el elemento).
+Desventajas: Acceso por índice O(n), más memoria por nodo, menos eficiente en caché.
+
+
+--- 3. Lista de slices (slice de slices) ---
+Si lo que quieres es una "lista de listas", usas [][]T.
+
+listaDeListas := [][]int{
+    {1, 2, 3},
+    {4, 5},
+    {6},
+}
+
+// Añadir una nueva sublista
+listaDeListas = append(listaDeListas, []int{7, 8})
+
+for i, sublista := range listaDeListas {
+    fmt.Printf("Sublista %d: %v\n", i, sublista)
+}
+
+
+--- 4. Lista genérica personalizada ---
+Si quieres una lista con una API más explícita (tipo Add, Get, Remove), puedes envolver un slice en un struct.
+
+type Lista[T any] struct {
+    items []T
+}
+
+func (l *Lista[T]) Add(item T) {
+    l.items = append(l.items, item)
+}
+
+func (l *Lista[T]) Get(i int) T {
+    return l.items[i]
+}
+
+func (l *Lista[T]) Remove(i int) {
+    l.items = append(l.items[:i], l.items[i+1:]...)
+}
+
+func (l *Lista[T]) Len() int {
+    return len(l.items)
+}
+
+// Uso
+lista := &Lista[int]{}
+lista.Add(10)
+lista.Add(20)
+fmt.Println(lista.Get(1)) // 20
+lista.Remove(0)
+fmt.Println(lista.Len()) // 1
+
+
+--- RESUMEN: ¿CUÁL USAR? ---
+Necesidad                                   | Estructura recomendada
+--------------------------------------------|----------------------------------
+Lista dinámica general                      | []T (slice)
+Muchas inserciones/eliminaciones en medio   | container/list
+Lista de listas                             | [][]T
+API con métodos explícitos                  | Struct con slice interno + genéricos
+
+En Go, el slice es la "lista" por defecto. Solo usa container/list si realmente necesitas las ventajas de una lista enlazada.

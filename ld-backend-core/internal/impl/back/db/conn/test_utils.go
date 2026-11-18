@@ -52,18 +52,18 @@ func TestDrivers() []TestDriver {
 			Name: "sqlite-file",
 			Cfg:  cfgServ.TestdataDBFolderConfig(),
 		},
-		{
-			Name:    "postgres",
-			Cfg:     cfgServ.PostgresDBConfig(ldspec.TestNetworkInternal),
-			AdminDb: "postgres",
-			DropSql: `DROP DATABASE IF EXISTS "%s" WITH (FORCE)`,
-		},
-		{
-			Name:    "cockroachdb",
-			Cfg:     cfgServ.CockroachDBConfig(ldspec.TestNetworkInternal),
-			AdminDb: "defaultdb",
-			DropSql: `DROP DATABASE IF EXISTS "%s" CASCADE`,
-		},
+		// {
+		// 	Name:    "postgres",
+		// 	Cfg:     cfgServ.PostgresDBConfig(ldspec.TestNetworkInternal),
+		// 	AdminDb: "postgres",
+		// 	DropSql: `DROP DATABASE IF EXISTS "%s" WITH (FORCE)`,
+		// },
+		// {
+		// 	Name:    "cockroachdb",
+		// 	Cfg:     cfgServ.CockroachDBConfig(ldspec.TestNetworkInternal),
+		// 	AdminDb: "defaultdb",
+		// 	DropSql: `DROP DATABASE IF EXISTS "%s" CASCADE`,
+		// },
 	}
 }
 

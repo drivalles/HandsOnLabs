@@ -1,0 +1,96 @@
+//INTERFACES EN GO: EJEMPLO CON TRANSPORTE Y LA INTERFAZ AVANZA
+
+En Go no existen clases, sino tipos (structs) y métodos. Una interfaz define un conjunto de métodos que un tipo debe implementar. La implementación es implícita: no hace falta declarar "implements".
+
+
+--- 1. Definir la interfaz Avanza ---
+La interfaz Avanza declara el método Avanzar() que deben tener todos los transportes.
+
+type Avanza interface {
+    Avanzar() string
+}
+
+
+--- 2. Definir los structs (los "transportes") ---
+
+type Automovil struct {
+    Marca string
+    Ruedas int
+}
+
+type Avion struct {
+    Modelo string
+    Altitud int
+}
+
+type Barco struct {
+    Nombre string
+    Eslora float64
+}
+
+
+--- 3. Implementar la interfaz para cada tipo ---
+Cada tipo implementa Avanzar() con su propia lógica. El receptor puede ser por valor o por puntero.
+
+func (a Automovil) Avanzar() string {
+    return "El automóvil " + a.Marca + " avanza por la carretera con sus " + fmt.Sprint(a.Ruedas) + " ruedas."
+}
+
+func (a Avion) Avanzar() string {
+    return "El avión " + a.Modelo + " avanza volando a " + fmt.Sprint(a.Altitud) + " metros de altitud."
+}
+
+func (b Barco) Avanzar() string {
+    return "El barco " + b.Nombre + " avanza navegando por el mar con " + fmt.Sprint(b.Eslora) + " metros de eslora."
+}
+
+--- 4. Usar la interfaz ---
+Cualquier función que reciba Avanza puede aceptar Automovil, Avion o Barco.
+
+func describirAvance(a Avanza) {
+    fmt.Println(a.Avanzar())
+}
+
+func main() {
+    auto := Automovil{Marca: "Toyota", Ruedas: 4}
+    avion := Avion{Modelo: "Boeing 747", Altitud: 10000}
+    barco := Barco{Nombre: "Titanic", Eslora: 269.1}
+
+    describirAvance(auto)   // El automóvil Toyota avanza por la carretera con sus 4 ruedas.
+    describirAvance(avion)  // El avión Boeing 747 avanza volando a 10000 metros de altitud.
+    describirAvance(barco)  // El barco Titanic avanza navegando por el mar con 269.1 metros de eslora.
+}
+
+
+--- 5. Verificación en tiempo de compilación (opcional) ---
+Puedes forzar que el compilador verifique que un tipo implementa la interfaz:
+
+var _ Avanza = Automovil{}  // Compila solo si Automovil implementa Avanza
+var _ Avanza = Avion{}
+var _ Avanza = Barco{}
+
+
+--- 6. Ejemplo con slice de interfaces ---
+Puedes tener una lista de transportes y recorrerlos todos usando la interfaz.
+
+transportes := []Avanza{auto, avion, barco}
+for _, t := range transportes {
+    fmt.Println(t.Avanzar())
+}
+
+
+--- 7. Punteros vs valores ---
+Si un método tiene receptor puntero, solo el puntero satisface la interfaz. Si tiene receptor valor, tanto el valor como el puntero la satisfacen.
+
+// Si Automovil implementara Avanzar con receptor puntero:
+// func (a *Automovil) Avanzar() string { ... }
+// Entonces:
+var _ Avanza = &Automovil{}  // Válido
+// var _ Avanza = Automovil{} // Error de compilación
+
+--- RESUMEN ---
+- La interfaz Avanza declara el método Avanzar() string.
+- Automovil, Avion y Barco implementan Avanzar() cada uno con su lógica.
+- La implementación es implícita: basta con definir el método.
+- Cualquier función que reciba Avanza acepta cualquiera de los tres tipos.
+- Se puede usar un slice de Avanza para tratar todos los transportes de forma uniforme.

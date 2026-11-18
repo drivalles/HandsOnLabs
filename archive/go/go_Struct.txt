@@ -1,0 +1,664 @@
+================================================================================
+STRUCTS EN GO: EJEMPLOS BÁSICOS Y AVANZADOS
+================================================================================
+
+
+================================================================================
+PARTE 1: EJEMPLOS BÁSICOS DE STRUCTS
+================================================================================
+
+
+--- 1. Declaración e inicialización básica ---
+Un struct agrupa campos de diferentes tipos bajo un mismo nombre.
+
+type Persona struct {
+    Nombre string
+    Edad   int
+}
+
+// Inicialización posicional (en orden de declaración)
+p1 := Persona{"Ana", 30}
+
+// Inicialización por nombre de campo (más legible y seguro)
+p2 := Persona{Nombre: "Luis", Edad: 25}
+
+// Declaración sin inicializar (campos con valor cero)
+var p3 Persona // Nombre="", Edad=0
+
+// Acceso a campos
+fmt.Println(p1.Nombre) // Ana
+p2.Edad = 26           // Modificar campo
+
+
+--- 2. Structs anidados ---
+Un struct puede contener otro struct como campo.
+
+type Direccion struct {
+    Calle  string
+    Ciudad string
+}
+
+type Empleado struct {
+    Nombre    string
+    Edad      int
+    Direccion Direccion // Struct anidado
+}
+
+e := Empleado{
+    Nombre: "María",
+    Edad:   28,
+    Direccion: Direccion{
+        Calle:  "Av. Principal",
+        Ciudad: "Madrid",
+    },
+}
+
+fmt.Println(e.Direccion.Ciudad) // Madrid
+
+
+--- 3. Structs como parámetros y retorno de funciones ---
+Los structs se pasan por valor (copia completa) a las funciones.
+
+func cumplirAnios(p Persona) Persona {
+    p.Edad++ // Modifica la copia, no el original
+    return p
+}
+
+p := Persona{Nombre: "Ana", Edad: 30}
+p2 := cumplirAnios(p)
+fmt.Println(p.Edad)  // 30 (sin cambios)
+fmt.Println(p2.Edad) // 31
+
+
+--- 4. Punteros a structs ---
+Para modificar el original, se pasa un puntero.
+
+func cumplirAniosPtr(p *Persona) {
+    p.Edad++ // Modifica el original a través del puntero
+}
+
+p := Persona{Nombre: "Ana", Edad: 30}
+cumplirAniosPtr(&p)
+fmt.Println(p.Edad) // 31
+
+
+--- 5. Structs con métodos ---
+Se pueden definir métodos sobre structs.
+
+type Rectangulo struct {
+    Ancho, Alto float64
+}
+
+func (r Rectangulo) Area() float64 {
+    return r.Ancho * r.Alto
+}
+
+func (r Rectangulo) Perimetro() float64 {
+    return 2 * (r.Ancho + r.Alto)
+}
+
+rect := Rectangulo{Ancho: 5, Alto: 3}
+fmt.Println(rect.Area())      // 15
+fmt.Println(rect.Perimetro()) // 16
+
+
+--- 6. Métodos con receptor puntero ---
+Para modificar el struct desde un método, se usa receptor puntero.
+
+type Contador struct {
+    n int
+}
+
+func (c *Contador) Incrementar() {
+    c.n++
+}
+
+func (c Contador) Valor() int {
+    return c.n
+}
+
+c := Contador{}
+c.Incrementar()
+c.Incrementar()
+fmt.Println(c.Valor()) // 2
+
+
+--- 7. Structs y slices ---
+Un slice de structs es muy común para representar colecciones.
+
+type Producto struct {
+    Nombre string
+    Precio float64
+}
+
+productos := []Producto{
+    {"Manzana", 1.5},
+    {"Pan", 2.0},
+    {"Leche", 1.2},
+}
+
+for _, p := range productos {
+    fmt.Printf("%s: %.2f\n", p.Nombre, p.Precio)
+}
+
+// Añadir un producto
+productos = append(productos, Producto{"Huevos", 3.5})
+
+
+--- 8. Structs y maps ---
+Puedes usar structs como valores en un map.
+
+type Usuario struct {
+    Nombre string
+    Email  string
+}
+
+usuarios := map[string]Usuario{
+    "ana":   {Nombre: "Ana", Email: "ana@mail.com"},
+    "luis":  {Nombre: "Luis", Email: "luis@mail.com"},
+}
+
+fmt.Println(usuarios["ana"].Email) // ana@mail.com
+
+
+--- 9. Structs vacíos ---
+Un struct vacío no ocupa memoria y se usa para señales o conjuntos.
+
+type Señal struct{}
+
+ch := make(chan Señal)
+go func() {
+    ch <- Señal{} // Enviar señal
+}()
+<-ch // Recibir señal
+
+// También se usa como conjunto
+conjunto := map[string]struct{}{}
+conjunto["a"] = struct{}{}
+conjunto["b"] = struct{}{}
+_, existe := conjunto["a"] // existe = true
+
+
+--- 10. Comparación de structs ---
+Los structs son comparables si todos sus campos son comparables.
+
+type Punto struct {
+    X, Y int
+}
+
+p1 := Punto{1, 2}
+p2 := Punto{1, 2}
+p3 := Punto{3, 4}
+
+fmt.Println(p1 == p2) // true
+fmt.Println(p1 == p3) // false
+
+
+================================================================================
+PARTE 2: EJEMPLOS AVANZADOS DE STRUCTS
+================================================================================
+
+
+--- 11. Composición (embedding) ---
+Go favorece la composición sobre la herencia. Un struct puede "embeber" otro struct.
+
+type Animal struct {
+    Nombre string
+}
+
+func (a Animal) Respirar() string {
+    return a.Nombre + " respira"
+}
+
+type Perro struct {
+    Animal // Embedding (campo anónimo)
+    Raza   string
+}
+
+p := Perro{
+    Animal: Animal{Nombre: "Firulais"},
+    Raza:   "Labrador",
+}
+
+fmt.Println(p.Nombre)    // Firulais (campo promovido)
+fmt.Println(p.Respirar()) // Firulais respira (método promovido)
+
+
+--- 12. Etiquetas de struct (struct tags) ---
+Metadatos para serialización, validación, ORM, etc.
+
+type Usuario struct {
+    ID    int    `json:"id" xml:"id"`
+    Nombre string `json:"nombre" validate:"required"`
+    Email  string `json:"email,omitempty"`
+}
+
+u := Usuario{ID: 1, Nombre: "Ana"}
+data, _ := json.Marshal(u)
+fmt.Println(string(data)) // {"id":1,"nombre":"Ana"}
+
+// Acceder a las etiquetas vía reflexión
+t := reflect.TypeOf(u)
+campo, _ := t.FieldByName("Nombre")
+fmt.Println(campo.Tag.Get("json")) // nombre
+
+
+--- 13. Structs genéricos ---
+Desde Go 1.18, los structs pueden tener parámetros de tipo.
+
+type Par[K comparable, V any] struct {
+    Clave K
+    Valor V
+}
+
+p1 := Par[string, int]{Clave: "edad", Valor: 30}
+p2 := Par[int, string]{Clave: 1, Valor: "uno"}
+
+fmt.Println(p1.Clave, p1.Valor) // edad 30
+fmt.Println(p2.Clave, p2.Valor) // 1 uno
+
+
+--- 14. Structs con campos no exportados ---
+Los campos con minúscula solo son accesibles dentro del paquete.
+
+type cuentaBancaria struct {
+    Titular string  // Exportado
+    saldo   float64 // No exportado
+}
+
+func NuevaCuenta(titular string, saldoInicial float64) *cuentaBancaria {
+    return &cuentaBancaria{Titular: titular, saldo: saldoInicial}
+}
+
+func (c *cuentaBancaria) Depositar(monto float64) {
+    c.saldo += monto
+}
+
+func (c *cuentaBancaria) Saldo() float64 {
+    return c.saldo
+}
+
+// Desde otro paquete:
+// c := cuentaBancaria{Titular: "Ana", saldo: 100} // ERROR: saldo no exportado
+c := NuevaCuenta("Ana", 100)
+c.Depositar(50)
+fmt.Println(c.Saldo()) // 150
+
+
+--- 15. Constructores (funciones New) ---
+Go no tiene constructores, pero se usa la convención NewXxx.
+
+type Config struct {
+    Host string
+    Port int
+    SSL  bool
+}
+
+func NewConfig(host string, port int) *Config {
+    if port == 0 {
+        port = 8080 // Valor por defecto
+    }
+    return &Config{
+        Host: host,
+        Port: port,
+        SSL:  port == 443,
+    }
+}
+
+cfg := NewConfig("localhost", 0)
+fmt.Println(cfg.Port) // 8080
+
+
+--- 16. Structs como claves de map ---
+Los structs comparables pueden ser claves de map.
+
+type Coordenada struct {
+    X, Y int
+}
+
+mapa := map[Coordenada]string{
+    {0, 0}: "origen",
+    {1, 2}: "punto A",
+    {3, 4}: "punto B",
+}
+
+fmt.Println(mapa[Coordenada{1, 2}]) // punto A
+
+
+--- 17. Structs con métodos que satisfacen interfaces ---
+Un struct implementa una interfaz si tiene todos sus métodos.
+
+type Stringer interface {
+    String() string
+}
+
+type Fecha struct {
+    Dia, Mes, Anio int
+}
+
+func (f Fecha) String() string {
+    return fmt.Sprintf("%02d/%02d/%d", f.Dia, f.Mes, f.Anio)
+}
+
+var s Stringer = Fecha{15, 8, 2024}
+fmt.Println(s.String()) // 15/08/2024
+
+
+--- 18. Embedding de interfaces ---
+Un struct puede embeber una interfaz para delegar métodos.
+
+type Logger interface {
+    Log(msg string)
+}
+
+type Servicio struct {
+    Logger // Embedding de interfaz
+    Nombre string
+}
+
+type ConsolaLogger struct{}
+
+func (c ConsolaLogger) Log(msg string) {
+    fmt.Println("[LOG]", msg)
+}
+
+s := Servicio{
+    Logger: ConsolaLogger{},
+    Nombre: "MiServicio",
+}
+
+s.Log("iniciando") // [LOG] iniciando (método delegado)
+
+
+--- 19. Structs con campos de función ---
+Un struct puede tener campos que son funciones, útil para callbacks.
+
+type Handler struct {
+    Nombre string
+    Accion func(string) string
+}
+
+h := Handler{
+    Nombre: "saludar",
+    Accion: func(nombre string) string {
+        return "Hola, " + nombre
+    },
+}
+
+fmt.Println(h.Accion("Ana")) // Hola, Ana
+
+
+--- 20. Structs inmutables (por convención) ---
+Go no tiene inmutabilidad forzada, pero se puede simular con campos no exportados y métodos que retornan copias.
+
+type Punto struct {
+    x, y int
+}
+
+func NuevoPunto(x, y int) Punto {
+    return Punto{x: x, y: y}
+}
+
+func (p Punto) X() int { return p.x }
+func (p Punto) Y() int { return p.y }
+
+func (p Punto) Mover(dx, dy int) Punto {
+    return Punto{x: p.x + dx, y: p.y + dy} // Retorna nueva instancia
+}
+
+p1 := NuevoPunto(1, 2)
+p2 := p1.Mover(3, 4)
+fmt.Println(p1.X(), p1.Y()) // 1 2 (sin cambios)
+fmt.Println(p2.X(), p2.Y()) // 4 6
+
+
+--- 21. Structs con sincronización (sync.Mutex) ---
+Un struct puede incluir un mutex para proteger sus campos en concurrencia.
+
+type ContadorSeguro struct {
+    mu sync.Mutex
+    n  int
+}
+
+func (c *ContadorSeguro) Incrementar() {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.n++
+}
+
+func (c *ContadorSeguro) Valor() int {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    return c.n
+}
+
+var wg sync.WaitGroup
+c := &ContadorSeguro{}
+for i := 0; i < 1000; i++ {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+        c.Incrementar()
+    }()
+}
+wg.Wait()
+fmt.Println(c.Valor()) // 1000
+
+
+--- 22. Structs con validación ---
+Patrón común: método Validate que retorna error.
+
+type Usuario struct {
+    Nombre string
+    Email  string
+    Edad   int
+}
+
+func (u Usuario) Validate() error {
+    if u.Nombre == "" {
+        return fmt.Errorf("nombre requerido")
+    }
+    if !strings.Contains(u.Email, "@") {
+        return fmt.Errorf("email inválido")
+    }
+    if u.Edad < 0 || u.Edad > 150 {
+        return fmt.Errorf("edad fuera de rango")
+    }
+    return nil
+}
+
+u := Usuario{Nombre: "Ana", Email: "ana@mail.com", Edad: 30}
+if err := u.Validate(); err != nil {
+    fmt.Println("Error:", err)
+} else {
+    fmt.Println("Usuario válido")
+}
+
+
+--- 23. Structs y reflexión ---
+La reflexión permite inspeccionar structs en tiempo de ejecución.
+
+type Producto struct {
+    Nombre string `json:"nombre"`
+    Precio float64 `json:"precio"`
+}
+
+p := Producto{Nombre: "Pan", Precio: 2.5}
+v := reflect.ValueOf(p)
+t := v.Type()
+
+for i := 0; i < v.NumField(); i++ {
+    campo := t.Field(i)
+    valor := v.Field(i)
+    fmt.Printf("%s (%s) = %v\n", campo.Name, campo.Type, valor.Interface())
+}
+// Nombre (string) = Pan
+// Precio (float64) = 2.5
+
+
+--- 24. Structs con herencia simulada (composición múltiple) ---
+Go permite embeber múltiples structs.
+
+type Volador struct{}
+func (v Volador) Volar() string { return "volando" }
+
+type Nadador struct{}
+func (n Nadador) Nadar() string { return "nadando" }
+
+type Pato struct {
+    Volador
+    Nadador
+    Nombre string
+}
+
+p := Pato{Nombre: "Donald"}
+fmt.Println(p.Volar()) // volando
+fmt.Println(p.Nadar()) // nadando
+
+
+--- 25. Structs con métodos que retornan el propio tipo (fluent API) ---
+Patrón para encadenar llamadas.
+
+type Query struct {
+    tabla  string
+    where  string
+    limit  int
+}
+
+func (q *Query) From(tabla string) *Query {
+    q.tabla = tabla
+    return q
+}
+
+func (q *Query) Where(cond string) *Query {
+    q.where = cond
+    return q
+}
+
+func (q *Query) Limit(n int) *Query {
+    q.limit = n
+    return q
+}
+
+func (q *Query) String() string {
+    s := "SELECT * FROM " + q.tabla
+    if q.where != "" {
+        s += " WHERE " + q.where
+    }
+    if q.limit > 0 {
+        s += fmt.Sprintf(" LIMIT %d", q.limit)
+    }
+    return s
+}
+
+q := &Query{}
+fmt.Println(q.From("usuarios").Where("edad > 18").Limit(10).String())
+// SELECT * FROM usuarios WHERE edad > 18 LIMIT 10
+
+
+--- 26. Structs con campos opcionales (punteros) ---
+Usar punteros para distinguir entre "no establecido" y "valor cero".
+
+type Filtro struct {
+    Nombre *string
+    Edad   *int
+    Activo *bool
+}
+
+nombre := "Ana"
+f := Filtro{Nombre: &nombre}
+if f.Nombre != nil {
+    fmt.Println("Filtrar por nombre:", *f.Nombre)
+}
+if f.Edad == nil {
+    fmt.Println("Edad no especificada")
+}
+
+
+--- 27. Structs con orden de campos y padding ---
+El orden de los campos afecta el tamaño en memoria por alineación.
+
+type Ineficiente struct {
+    a bool   // 1 byte + 7 padding
+    b int64  // 8 bytes
+    c bool   // 1 byte + 7 padding
+} // Tamaño: 24 bytes
+
+type Eficiente struct {
+    b int64  // 8 bytes
+    a bool   // 1 byte
+    c bool   // 1 byte + 6 padding
+} // Tamaño: 16 bytes
+
+fmt.Println(unsafe.Sizeof(Ineficiente{})) // 24
+fmt.Println(unsafe.Sizeof(Eficiente{}))   // 16
+
+
+--- 28. Structs con tags para validación (ejemplo con validator) ---
+Patrón común en APIs REST.
+
+type RegistroRequest struct {
+    Nombre string `json:"nombre" validate:"required,min=2,max=50"`
+    Email  string `json:"email" validate:"required,email"`
+    Edad   int    `json:"edad" validate:"gte=0,lte=150"`
+}
+
+// Con github.com/go-playground/validator:
+// validate := validator.New()
+// err := validate.Struct(req)
+
+
+--- 29. Structs y JSON (marshal/unmarshal) ---
+Serialización y deserialización con encoding/json.
+
+type Respuesta struct {
+    Codigo  int    `json:"codigo"`
+    Mensaje string `json:"mensaje"`
+    Datos   any    `json:"datos,omitempty"`
+}
+
+r := Respuesta{Codigo: 200, Mensaje: "OK", Datos: map[string]int{"total": 5}}
+data, _ := json.Marshal(r)
+fmt.Println(string(data)) // {"codigo":200,"mensaje":"OK","datos":{"total":5}}
+
+var r2 Respuesta
+json.Unmarshal(data, &r2)
+fmt.Println(r2.Mensaje) // OK
+
+
+--- 30. Structs con métodos de comparación personalizada ---
+Implementar Equal o comparación profunda.
+
+type Persona struct {
+    Nombre string
+    Edad   int
+    Tags   []string
+}
+
+func (p Persona) Equal(otra Persona) bool {
+    if p.Nombre != otra.Nombre || p.Edad != otra.Edad {
+        return false
+    }
+    if len(p.Tags) != len(otra.Tags) {
+        return false
+    }
+    for i := range p.Tags {
+        if p.Tags[i] != otra.Tags[i] {
+            return false
+        }
+    }
+    return true
+}
+
+p1 := Persona{"Ana", 30, []string{"a", "b"}}
+p2 := Persona{"Ana", 30, []string{"a", "b"}}
+fmt.Println(p1.Equal(p2)) // true
+
+
+================================================================================
+RESUMEN
+================================================================================
+- Básicos: declaración, inicialización, anidamiento, métodos, punteros, slices, maps, comparación.
+- Avanzados: embedding, tags, genéricos, campos no exportados, constructores, interfaces, reflexión,
+  concurrencia, validación, JSON, fluent API, campos opcionales, alineación de memoria.
+- Los structs son la base para modelar datos en Go. La composición (embedding) es preferida sobre la herencia.

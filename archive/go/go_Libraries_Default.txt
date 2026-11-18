@@ -1,0 +1,12 @@
+fmt: Formateo de entrada y salida (el que ya conoces).
+os: Interfaz con el sistema operativo (leer archivos, variables de entorno, argumentos) .
+io: Interfaces básicas para operaciones de entrada/salida (como leer o escribir datos) .
+bufio: I/O con búfer, útil para leer o escribir datos de forma más eficiente .
+strings: Manipulación de cadenas de texto (buscar, reemplazar, dividir, etc.) .
+strconv: Conversión entre strings y tipos básicos (ej. string a int) .
+encoding/json: Codificar y decodificar datos en formato JSON .
+time: Medición y visualización de fechas y horas .
+sort: Algoritmos para ordenar slices y colecciones .
+math: Constantes y funciones matemáticas básicas .
+net/http: Implementación de cliente y servidor HTTP. Es la base para crear APIs o servicios web .
+net/url: Análisis y construcción de URLs .
