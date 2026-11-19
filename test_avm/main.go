@@ -105,12 +105,11 @@ func main() {
 	// 	fmt.Println(ss[i])
 	// }
 
-	//**********************************
 	// ========================
 	// STRUCTS
 	// ========================
 
-	// --- Ejercicio 11: Crear y mostrar un struct ---
+	// Ejercicio 11: Crear y mostrar un struct
 	// Enunciado: Define un struct llamado Libro con los campos Titulo (string), Autor (string) y Anio (int). Crea una instancia con los valores "Cien años de soledad", "Gabriel García Márquez", 1967. Imprime cada campo.
 
 	// Resultado esperado:
@@ -137,7 +136,7 @@ func main() {
 	// Enunciado: Define un struct Rectangulo con campos Ancho y Alto (float64). Añade un método llamado Area() que retorne el área. Crea un rectángulo de 5x3 e imprime su área.
 
 	// Resultado esperado:
-	// El área del rectángulo es: 15.00
+	//El área del rectángulo es: 15.00
 
 	// rectangulo := Rectangulo{
 	// 	Ancho: 6,
@@ -155,20 +154,20 @@ func main() {
 	// Pan: 2.00
 	// Leche: 1.20
 
-	// type Producto struct {
-	// 	Name   string
-	// 	Precio float64
-	// }
+	type Producto struct {
+		Name   string
+		Precio float64
+	}
 
-	// productos := []Producto{
-	// 	{"Manzana", 1.5}, {"Pan", 2.0}, {"Leche", 1.2},
-	// }
+	productos := []Producto{
+		{"Manzana", 1.5}, {"Pan", 2.0}, {"Leche", 1.2},
+	}
 
-	// for i := 0; i < len(productos); i++ {
-	// 	fmt.Print(productos[i].Name, " ")
-	// 	fmt.Print(productos[i].Precio)
-	// 	fmt.Println()
-	// }
+	for i := 0; i < len(productos); i++ {
+		fmt.Print(productos[i].Name, " ")
+		fmt.Print(productos[i].Precio)
+		fmt.Println()
+	}
 }
 
 func myDelete(s []string, i int) []string {
