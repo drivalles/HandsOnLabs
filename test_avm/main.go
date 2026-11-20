@@ -105,6 +105,22 @@ func main() {
 	// 	fmt.Println(ss[i])
 	// }
 
+	// Ejercicio 10: Concatenar dos slices
+	// Enunciado: Dados los slices a := []int{1, 2, 3} y b := []int{4, 5, 6}, concaténalos en un nuevo slice e imprime el resultado.
+
+	// Resultado esperado:
+	// Slice concatenado: [1 2 3 4 5 6]
+
+	// slicea := []int{1, 2, 3}
+	// sliceb := []int{4, 5, 6}
+
+	// concatenado := []int{}
+
+	// concatenado = append(concatenado, slicea...)
+	// concatenado = append(concatenado, sliceb...)
+
+	// fmt.Println(concatenado)
+
 	// ========================
 	// STRUCTS
 	// ========================
@@ -154,20 +170,162 @@ func main() {
 	// Pan: 2.00
 	// Leche: 1.20
 
-	type Producto struct {
-		Name   string
-		Precio float64
-	}
+	// type Producto struct {
+	// 	Name   string
+	// 	Precio float64
+	// }
 
-	productos := []Producto{
-		{"Manzana", 1.5}, {"Pan", 2.0}, {"Leche", 1.2},
-	}
+	// productos := []Producto{
+	// 	{"Manzana", 1.5}, {"Pan", 2.0}, {"Leche", 1.2},
+	// }
 
-	for i := 0; i < len(productos); i++ {
-		fmt.Print(productos[i].Name, " ")
-		fmt.Print(productos[i].Precio)
-		fmt.Println()
-	}
+	// for i := 0; i < len(productos); i++ {
+	// 	fmt.Print(productos[i].Name, " ")
+	// 	fmt.Print(productos[i].Precio)
+	// 	fmt.Println()
+	// }
+
+	// ???????????????
+	// ???????????????
+	// ???????????????
+	// ???????????????
+	// // 	--- Ejercicio 16: Calcular el promedio de un slice de structs ---
+	// // Enunciado: Define un struct Estudiante con Nombre (string) y Nota (float64). Crea un slice con tres estudiantes: {"Ana", 8.5}, {"Luis", 7.0}, {"María", 9.5}. Calcula e imprime el promedio de las notas.
+
+	// // Resultado esperado:
+	// // Promedio de notas: 8.33
+
+	// type Estudiante struct {
+	// 	Name string
+	// 	Nota float64
+	// }
+
+	// estudiantes := []Estudiante{{"Ana", 8.5}, {"Luis", 7.0}, {"María", 9.5}}
+
+	// var sum float64 = 0
+	// var total float64 = len(estudiantes)
+
+	// for i := 0; i < len(estudiantes); i++ {
+	// 	sum += float64(estudiantes[i].Nota)
+	// }
+
+	// fmt.Print(sum/len(estudiantes))
+
+	// ???????????????
+	// ???????????????
+	// ???????????????
+	// ???????????????
+
+	// 	--- Ejercicio 6: Buscar un elemento y contar ocurrencias ---
+	// Enunciado: Dado un array de 10 enteros {2, 5, 2, 8, 2, 1, 5, 2, 9, 2}, busca el número 2 e imprime cuántas veces aparece y en qué índices.
+	// Resultado esperado:
+	// El número 2 aparece 5 veces en los índices: 0 2 4 7 9
+
+	//**********************************
+	// enteros := []int{2, 5, 2, 8, 2, 1, 5, 2, 9, 2}
+
+	// total := 0
+	// indices := []int{}
+
+	// for i := 0; i < len(enteros); i++ {
+	// 	if enteros[i] == 2 {
+	// 		total++
+	// 		indices = append(indices, i)
+	// 	}
+	// }
+
+	// fmt.Println("El 2 aparece", total, "veces en los indices", indices)
+
+	// 	--- Ejercicio 7: Comprobar si un array es palíndromo ---
+	// Enunciado: Dado un array de 5 enteros {1, 2, 3, 2, 1}, determina si es un palíndromo (se lee igual de izquierda a derecha que de derecha a izquierda) e imprime el resultado.
+	// Resultado esperado:
+	// ¿El array es palíndromo? true
+
+	// enteros := []int{1, 2, 3, 7, 3, 2, 1}
+	// total := len(enteros)
+	// j := total - 1
+
+	// espalindromo := 1
+
+	// for i := 0; i < len(enteros); i++ {
+	// 	if enteros[i] != enteros[j] {
+	// 		espalindromo = 0
+	// 		break
+	// 	} else {
+	// 		j--
+	// 	}
+	// }
+
+	// if espalindromo == 0 {
+	// 	fmt.Println("No es palindromo")
+	// } else {
+	// 	fmt.Println("Es palindromo")
+	// }
+
+	// 	--- Ejercicio 14: Eliminar duplicados de un slice ---
+	// Enunciado: Dado el slice []int{1, 2, 2, 3, 4, 4, 4, 5, 1}, crea un nuevo slice que contenga solo los elementos únicos, conservando el orden de primera aparición. Imprime el resultado.
+	// Resultado esperado:
+	// Slice original: [1 2 2 3 4 4 4 5 1]
+	// Slice sin duplicados: [1 2 3 4 5]
+
+	// integers := []int{1, 2, 2, 3, 4, 4, 4, 5, 1}
+	// newslice := []int{}
+
+	// for i := 0; i < len(integers); i++ {
+	// 	if Exist(newslice, integers[i]) == false {
+	// 		newslice = append(newslice, integers[i])
+	// 	}
+	// }
+
+	// fmt.Println(integers)
+	// fmt.Println(newslice)
+
+	// 	--- Ejercicio 15: Invertir un slice in-place ---
+	// Enunciado: Dado el slice []int{10, 20, 30, 40, 50}, invierte sus elementos en el mismo slice (sin crear uno nuevo) e imprime el resultado.
+	// Resultado esperado:
+	// Slice invertido: [50 40 30 20 10]
+
+	// islice := []int{10, 20, 30, 40, 50}
+	// j := len(islice) - 1
+	// tmp := 0
+
+	// fmt.Println(islice)
+	// for i := 0; i < len(islice); i++ {
+	// 	if i != j && i < j {
+	// 		tmp = islice[i]
+	// 		islice[i] = islice[j]
+	// 		islice[j] = tmp
+	// 		j--
+	// 	} else {
+	// 		break
+	// 	}
+	// }
+
+	// fmt.Println(islice)
+
+	// 	--- Ejercicio 16: Dividir un slice en pares e impares ---
+	// Enunciado: Dado el slice []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, crea dos slices: uno con los números pares y otro con los impares. Imprime ambos.
+	// Resultado esperado:
+	// Pares:   [2 4 6 8 10]
+	// Impares: [1 3 5 7 9]
+
+	// numbers := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+
+	// pares := []int{}
+	// impares := []int{}
+
+	// for i := 0; i < len(numbers); i++ {
+	// 	if numbers[i]%2 == 0 {
+	// 		pares = append(pares, numbers[i])
+	// 	} else {
+	// 		impares = append(impares, numbers[i])
+	// 	}
+	// }
+
+	// fmt.Println(numbers)
+	// fmt.Println(pares)
+	// fmt.Println(impares)
+
 }
 
 func myDelete(s []string, i int) []string {
