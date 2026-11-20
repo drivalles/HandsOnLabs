@@ -185,36 +185,30 @@ func main() {
 	// 	fmt.Println()
 	// }
 
-	// ???????????????
-	// ???????????????
-	// ???????????????
-	// ???????????????
+	//**********************************
 	// // 	--- Ejercicio 16: Calcular el promedio de un slice de structs ---
 	// // Enunciado: Define un struct Estudiante con Nombre (string) y Nota (float64). Crea un slice con tres estudiantes: {"Ana", 8.5}, {"Luis", 7.0}, {"María", 9.5}. Calcula e imprime el promedio de las notas.
 
 	// // Resultado esperado:
 	// // Promedio de notas: 8.33
 
-	// type Estudiante struct {
-	// 	Name string
-	// 	Nota float64
-	// }
+	type Estudiante struct {
+		Name string
+		Nota float64
+	}
 
-	// estudiantes := []Estudiante{{"Ana", 8.5}, {"Luis", 7.0}, {"María", 9.5}}
+	estudiantes := []Estudiante{{"Ana", 8.5}, {"Luis", 7.0}, {"María", 9.5}}
 
-	// var sum float64 = 0
-	// var total float64 = len(estudiantes)
+	var sum float64 = 0
+	total := float64(len(estudiantes))
 
-	// for i := 0; i < len(estudiantes); i++ {
-	// 	sum += float64(estudiantes[i].Nota)
-	// }
+	for i := 0; i < len(estudiantes); i++ {
+		sum += float64(estudiantes[i].Nota)
+	}
 
-	// fmt.Print(sum/len(estudiantes))
+	fmt.Print(sum / total)
 
-	// ???????????????
-	// ???????????????
-	// ???????????????
-	// ???????????????
+	//**********************************
 
 	// 	--- Ejercicio 6: Buscar un elemento y contar ocurrencias ---
 	// Enunciado: Dado un array de 10 enteros {2, 5, 2, 8, 2, 1, 5, 2, 9, 2}, busca el número 2 e imprime cuántas veces aparece y en qué índices.
