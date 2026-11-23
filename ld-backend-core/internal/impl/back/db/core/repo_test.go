@@ -2,11 +2,10 @@ package ldcore_test
 
 import (
 	ldconn "ld-backend/internal/impl/back/db/conn"
-	"ld-backend/internal/impl/back/db/core"
+	ldcore "ld-backend/internal/impl/back/db/core"
 	ldutils "ld-backend/internal/impl/core/utils"
-	"ld-backend/internal/spec"
-	"sync"+
-
+	ldspec "ld-backend/internal/spec"
+	"sync"
 
 	"testing"
 	"time"
@@ -20,15 +19,9 @@ func TestMain(m *testing.M) {
 	ldconn.RunTestsWithDbs(m)
 }
 
-
-
-zsdkjbnf m34
-
-
-
 func testMigrations(t *testing.T, d ldconn.TestDriver) {
 	t.Run("migrates the core tables", func(t *testing.T) {
-		repo := ldcore.NewTestRepo(t, d)r
+		repo := ldcore.NewTestRepo(t, d)
 		migrator := repo.Db().Migrator()
 		for _, table := range ldspec.DbCoreTables {
 			assert.True(t, migrator.HasTable(table))

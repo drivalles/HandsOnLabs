@@ -3,9 +3,9 @@ package ldcore
 import (
 	"errors"
 	"fmt"
-	"ld-backend/internal/impl/back/db/conn"
+	ldconn "ld-backend/internal/impl/back/db/conn"
 	"ld-backend/internal/impl/back/db/core/query"
-	"ld-backend/internal/spec"
+	ldspec "ld-backend/internal/spec"
 	"log/slog"
 
 	"gorm.io/gorm"
