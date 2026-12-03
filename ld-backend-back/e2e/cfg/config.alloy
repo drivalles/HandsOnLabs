@@ -1,0 +1,100 @@
+logging {
+  level = "debug"
+  format = "logfmt"
+}
+
+livedebugging {
+  enabled = true
+}
+
+loki.source.file "app_logs" {
+  targets    = [ { "__path__" = "/var/log/ldserver/app.log" } ]
+  forward_to = [loki.process.parse_app_logs.receiver]
+}
+
+loki.process "parse_app_logs" {
+  stage.json {
+    expressions = {
+      level   = "level",
+      message = "msg",
+      time    = "timestamp",
+      application = "app",
+      environment = "env",
+      module = "module",
+      server_version = "server_version",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "level",
+      environment = "environment",
+      service_name = "application",
+      module = "module",
+      server_version = "server_version",
+    }
+  }
+
+  stage.output {
+    source = "message"
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+loki.source.file "http_logs" {
+  targets    = [ { "__path__" = "/var/log/ldserver/http.log" } ]
+  forward_to = [loki.process.parse_http_logs.receiver]
+}
+
+loki.process "parse_http_logs" {
+  stage.json {
+    expressions = {
+      level   = "level",
+      message = "msg",
+      time    = "timestamp",
+      application = "app",
+      environment = "env",
+      module = "module",
+      server_version = "server_version",
+      request_time = "request.time",
+      request_method = "request.method",
+      request_host = "request.host",
+      request_path = "request.path",
+      response_status = "response.status",
+      response_time = "response.time",
+      response_latency = "response.latency",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "level",
+      environment = "environment",
+      service_name = "application",
+      module = "module",
+      server_version = "server_version",
+      request_method = "request_method",
+      request_host = "request_host",
+      request_path = "request_path",
+      response_status = "response_status",
+    }
+  }
+
+  stage.template {
+    source = "formatted_output"
+    template = "{{ .message }} {{ .request_host }}{{ .request_path }} {{ .response_status }} {{ .response_latency }}us"
+  }
+
+  stage.output {
+    source = "formatted_output"
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

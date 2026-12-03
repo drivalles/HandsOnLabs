@@ -1,0 +1,227 @@
+services:
+  postgres:
+    image: postgres:18.6-alpine3.24
+    restart: always
+    command: -c 'max_connections=1000'
+    networks:
+      postgres_network:
+        ipv4_address: 10.5.0.5
+    ports:
+      - "127.90.8.1:5432:5432"
+      #- "192.168.0.103:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      POSTGRES_PASSWORD: 0n89ynyYNny0dfy0n8989uy
+
+  cockroachdb1:
+    image: cockroachdb/cockroach:v25.3.7
+    container_name: cockroach1
+    networks:
+      cockroach_network:
+        ipv4_address: 10.5.1.5
+    ports:
+      - "127.90.9.1:26257:26257" # SQL client port
+      - "127.90.9.1:8080:8080"   # Admin UI Dashboard
+      #- "192.168.0.103:26257:26257"
+      #- "192.168.0.103:8080:8080"
+    volumes:
+      - cockroach_data1:/cockroach/cockroach-data
+      - ./cfg/cockroach/certs:/cockroach/cockroach-certs:ro
+    command: start --join=cockroach1:26357,cockroach2:26357,cockroach3:26357 --listen-addr=0.0.0.0:26357 --advertise-addr=10.5.1.5:26357 --sql-addr=0.0.0.0:26257 --certs-dir=/cockroach/cockroach-certs
+
+  cockroachdb2:
+    image: cockroachdb/cockroach:v25.3.7
+    container_name: cockroach2
+    networks:
+      cockroach_network:
+        ipv4_address: 10.5.1.6
+    ports:
+      - "127.90.9.2:26257:26257" # SQL client port
+      - "127.90.9.2:8080:8080"   # Admin UI Dashboard
+      #- "192.168.0.103:26257:26257"
+      #- "192.168.0.103:8080:8080"
+    volumes:
+      - cockroach_data2:/cockroach/cockroach-data
+      - ./cfg/cockroach/certs:/cockroach/cockroach-certs:ro
+    command: start --join=cockroach1:26357,cockroach2:26357,cockroach3:26357 --listen-addr=0.0.0.0:26357 --advertise-addr=10.5.1.6:26357 --sql-addr=0.0.0.0:26257 --certs-dir=/cockroach/cockroach-certs
+
+  cockroachdb3:
+    image: cockroachdb/cockroach:v25.3.7
+    container_name: cockroach3
+    networks:
+      cockroach_network:
+        ipv4_address: 10.5.1.7
+    ports:
+      - "127.90.9.3:26257:26257" # SQL client port
+      - "127.90.9.3:8080:8080"   # Admin UI Dashboard
+      #- "192.168.0.103:26257:26257"
+      #- "192.168.0.103:8080:8080"
+    volumes:
+      - cockroach_data3:/cockroach/cockroach-data
+      - ./cfg/cockroach/certs:/cockroach/cockroach-certs:ro
+    command: start --join=cockroach1:26357,cockroach2:26357,cockroach3:26357 --listen-addr=0.0.0.0:26357 --advertise-addr=10.5.1.7:26357 --sql-addr=0.0.0.0:26257 --certs-dir=/cockroach/cockroach-certs
+
+  # Transient service to run the initialization command exactly once
+#  docker run --rm \
+#    --name cockroachdb-init \
+#    --network cockroach_network \
+#    -v "$(pwd)/cfg/cockroach/certs:/cockroach/cockroach-certs:ro" \
+#    cockroachdb/cockroach:v25.3.7 \
+#    init \
+#    --certs-dir=/cockroach/cockroach-certs \
+#    --host=cockroach1:26357
+
+#  cockroachdb-init:
+#    image: cockroachdb/cockroach:v25.3.7
+#    networks:
+#      - cockroach_network
+#    volumes:
+#      - ./cfg/cockroach/certs:/cockroach/cockroach-certs:ro
+#    depends_on:
+#      - cockroachdb1
+#      - cockroachdb2
+#      - cockroachdb3
+#    entrypoint: ["/cockroach/cockroach", "init", "--certs-dir=/cockroach/cockroach-certs", "--host=cockroach1:26357"]
+
+#  docker run --rm \
+#    --name cockroachdb-init-user \
+#    --network cockroach_network \
+#    -v "$(pwd)/cfg/cockroach/certs:/cockroach/cockroach-certs:ro" \
+#    cockroachdb/cockroach:v25.3.7 \
+#    bash -c '
+#    ./cockroach sql \
+#      --certs-dir=/cockroach/cockroach-certs \
+#      --host=cockroach1:26257 \
+#      --execute="
+#        CREATE USER IF NOT EXISTS leaddial WITH PASSWORD '\''90y78dfgsy34587ny9um8h980'\'';
+#        CREATE DATABASE IF NOT EXISTS ldcore;
+#        GRANT ALL ON DATABASE ldcore TO leaddial;
+#        ALTER USER leaddial WITH CREATEDB;
+#        ALTER USER leaddial WITH VIEWACTIVITY;
+#        ALTER USER leaddial WITH VIEWACTIVITYREDACTED;
+#      "
+#    '
+
+#  cockroachdb-init-user:
+#    image: cockroachdb/cockroach:v25.3.7
+#    depends_on:
+#      - cockroachdb1
+#      - cockroachdb2
+#      - cockroachdb3
+#    volumes:
+#      - ./cfg/cockroach/certs:/cockroach/cockroach-certs:ro
+#    networks:
+#      - cockroach_network
+#    entrypoint: >
+#      bash -c "
+#      ./cockroach sql --certs-dir=/cockroach/cockroach-certs --host=cockroach1:26257 --execute=\"
+#        CREATE USER IF NOT EXISTS leaddial WITH PASSWORD '90y78dfgsy34587ny9um8h980';
+#        CREATE DATABASE IF NOT EXISTS ldcore;
+#        GRANT ALL ON DATABASE ldcore TO leaddial;
+#        ALTER USER leaddial WITH CREATEDB;
+#        ALTER USER leaddial WITH VIEWACTIVITY;
+#        ALTER USER leaddial WITH VIEWACTIVITYREDACTED;
+#      \"
+#      "
+
+  # Single node kafka in KRaft mode, broker and controller in one process.
+  # The host connects to 127.90.47.1:9092, the containers to kafka:19092.
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: kafka
+    restart: unless-stopped
+    networks:
+      kafka_network:
+        ipv4_address: 10.5.2.5
+    ports:
+      - "127.90.47.1:9092:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:19092,HOST://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,HOST://127.90.47.1:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  prometheus:
+    restart: unless-stopped
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "127.90.8.1:9090:9090"
+    volumes:
+      - ./cfg/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+
+  loki:
+    image: grafana/loki:latest
+    ports:
+      - "127.90.8.1:3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./cfg/loki-config.yaml:/etc/loki/local-config.yaml
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "127.90.8.1:3000:3000"
+    volumes:
+      - ./cfg/grafana:/etc/grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+
+  alloy:
+    restart: unless-stopped
+    image: grafana/alloy:latest
+    hostname: gva-localhost
+    volumes:
+      - ./logs:/var/log/ldserver
+      - ./cfg/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    ports:
+      - "127.90.8.1:12345:12345"
+
+volumes:
+  prometheus-data:
+  cockroach_data1:
+  cockroach_data2:
+  cockroach_data3:
+  pgdata:
+  kafka_data:
+
+networks:
+  postgres_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.5.0.0/24   # <-- Define the subnet range
+          gateway: 10.5.0.1
+  cockroach_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.5.1.0/24   # <-- Define the subnet range
+          gateway: 10.5.1.1
+  kafka_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.5.2.0/24
+          gateway: 10.5.2.1
