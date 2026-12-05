@@ -29,7 +29,3 @@ func TestCompareVersions(t *testing.T) {
 	_, err := ldconn.CompareVersions("1.x.0", "1.0.0")
 	assert.Error(t, err)
 }
-
-func TestNumber2(t *testing.T) {
-
-}

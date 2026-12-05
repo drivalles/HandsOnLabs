@@ -2,11 +2,10 @@ package ldcore_test
 
 import (
 	ldconn "ld-backend/internal/impl/back/db/conn"
-	ldcore "ld-backend/internal/impl/back/db/core"
+	"ld-backend/internal/impl/back/db/core"
 	ldutils "ld-backend/internal/impl/core/utils"
-	ldspec "ld-backend/internal/spec"
+	"ld-backend/internal/spec"
 	"sync"
-
 	"testing"
 	"time"
 

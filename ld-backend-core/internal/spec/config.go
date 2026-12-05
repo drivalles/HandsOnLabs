@@ -55,3 +55,12 @@ type WebConfig struct {
 	// WebTemplateDir is the folder of the page templates, the *.tpl files.
 	WebTemplateDir string
 }
+
+func Prueba() string {
+
+	c := Config{}
+	c.Calls.IvrDir = "holaaaa"
+	c.Events.
+		ivrdir := c.Calls.IvrDir
+
+}

@@ -2,6 +2,8 @@ package ldspec
 
 import "fmt"
 
+//import "fmt"
+
 // DBConfig is the configuration to connect to the core and tenant databases.
 type DBConfig struct {
 	// Driver is the database engine used for the core and tenant databases.
@@ -11,6 +13,26 @@ type DBConfig struct {
 	// DbUrlTpl is the connection url with a %s placeholder for the database
 	// name; it is used for the core database and for each tenant database.
 	DbUrlTpl string
+}
+
+func (c DBConfig) Validate() error {
+
+	// // 1. Validar que el driver exista
+	// if c.Driver == "" {
+	// 	return fmt.Errorf("driver es obligatorio")
+	// }
+
+	// // 2. Validar que el nombre de la DB Core exista
+	// if c.CoreDBName == "" {
+	// 	return fmt.Errorf("core_db_name es obligatorio")
+	// }
+
+	// // 3. Validar la plantilla de URL
+	// if c.DbUrlTpl == "" {
+	// 	return fmt.Errorf("db_url_tpl es obligatoria")
+	// }
+
+	return nil
 }
 
 // LDDatabaseDriver is the database engine used by the repositories.

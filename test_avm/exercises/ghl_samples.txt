@@ -1,0 +1,35 @@
+package main
+
+import (
+	"fmt"
+	"log"
+
+	ghl "github.com/checkoutjoy/gohighlevel-go"
+)
+
+func main() {
+	// 1. Crear el cliente
+	client, err := ghl.NewClient(ghl.Config{})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// 2. Configurar el token de acceso (Private Integration Token)
+	//    Se recomienda cargarlo desde variables de entorno, no hardcodearlo.
+	client.SetAccessToken("tu-token-de-integracion-privada")
+
+	// 3. Llamar a la API: Crear un contacto
+	contact, err := client.Contacts.Create(&ghl.CreateContactRequest{
+		LocationID: "tu-location-id",
+		FirstName:  "Juan",
+		LastName:   "Pérez",
+		Email:      "juan.perez@example.com",
+		Phone:      "+521234567890",
+		Tags:       []string{"lead", "sitio-web"},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Contacto creado exitosamente. ID: %s\n", contact.ID)
+}

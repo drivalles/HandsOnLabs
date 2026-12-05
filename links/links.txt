@@ -1,0 +1,8 @@
+***ghl***
+https://marketplace.gohighlevel.com/apps
+
+***telnyx***
+https://portal.telnyx.com/#/ai/reports/dashboard?product=inference
+
+***stripe***
+https://dashboard.stripe.com/acct_1UhDz3HkCSIvOdYt/test/settings
