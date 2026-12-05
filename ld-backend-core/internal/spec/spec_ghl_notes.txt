@@ -1,0 +1,61 @@
+GoHighLevel
+
+CRM (Customer Relationship Management) = Gestión de Relaciones con el Cliente
+
+Es:
+1. Estrategia de negocio para gestionar relaciones con clientes (satisfacción, lealtad, ventas)
+2. Software que centraliza datos de clientes, historial, interacciones, ventas, etc.
+
+Sirve para:
+- Centralizar información de clientes
+- Gestionar ventas y embudo de oportunidades
+- Automatizar tareas (correos, recordatorios)
+- Mejorar atención al cliente
+- Tomar decisiones basadas en datos
+
+Ejemplos: Salesforce, HubSpot, Zoho CRM, Microsoft Dynamics 365, Pipedrive, Monday CRM
+
+
+GoHighLevel (GHL / HighLevel)
+
+Qué es:
+Plataforma todo-en-uno de marketing y ventas para agencias, consultores y pequeñas empresas. Combina CRM + embudos + automatización + comunicación multicanal en una sola herramienta.
+
+Para quién:
+- Agencias (gestión de múltiples clientes)
+- Pequeñas empresas
+- Destaca el "modo marca blanca" (revender con tu marca)
+
+Funcionalidades:
+- CRM y pipeline visual (contactos ilimitados)
+- Constructor de embudos y webs (+1000 plantillas)
+- Centro de conversaciones unificado (SMS, email, WhatsApp, DM redes sociales)
+- Automatizaciones y flujos de trabajo
+- Calendario y citas (sincroniza Google/Apple)
+- IA conversacional, de contenido y de reseñas
+
+Precios y consideraciones:
+- Plan Starter: 97 USD/mes (plan agencia más caro)
+- Costos extra por envío de emails/SMS
+- Curva de aprendizaje empinada
+
+
+Telnyx
+
+Qué es:
+Empresa de infraestructura de comunicaciones e IA que posee y opera su propia red global. Ofrece voz, mensajería, números telefónicos y computación de IA mediante APIs unificadas.
+
+Diferencia clave:
+Es un operador con licencia propio (no alquila capacidad de terceros como Twilio). Posee red IP privada y GPUs, lo que le da control sobre calidad, latencia y costos.
+
+Productos principales:
+- Voz y telefonía: API de voz, SIP trunking, VoIP, IVR, WebRTC
+- Mensajería: SMS, MMS, WhatsApp, RCS, email
+- Números telefónicos: locales, toll-free e internacionales en +100 países
+- Computación de IA: inferencia (compatible con OpenAI), GPUs, edge y almacenamiento
+- Conectividad inalámbrica: IoT y eSIM
+
+Para quién:
+- Empresas que construyen agentes de voz con IA (latencia extremo a extremo ~200-460 ms)
+- Desarrolladores que integran comunicaciones vía API
+- Equipos que buscan reducir dependencia de proveedores
